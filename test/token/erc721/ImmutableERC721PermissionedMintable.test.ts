@@ -7,7 +7,7 @@ import {
   RoyaltyAllowlist,
   RoyaltyAllowlist__factory,
 } from "../../../typechain";
-import { AllowlistFixture } from "../../utils/DeployFixtures";
+import { RegularAllowlistFixture } from "../../utils/DeployRegularFixtures";
 
 describe("Immutable ERC721 Permissioned Mintable Test Cases", function () {
   this.timeout(300_000); // 5 min
@@ -33,7 +33,7 @@ describe("Immutable ERC721 Permissioned Mintable Test Cases", function () {
       await ethers.getSigners();
 
     // Get all required contracts
-    ({ erc721, royaltyAllowlist } = await AllowlistFixture(owner));
+    ({ erc721, royaltyAllowlist } = await RegularAllowlistFixture(owner));
 
     // Deploy royalty Allowlist
     const royaltyAllowlistFactory = (await ethers.getContractFactory(

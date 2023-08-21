@@ -11,10 +11,10 @@ import {
   MockWalletFactory,
 } from "../../typechain";
 import {
-  AllowlistFixture,
+  RegularAllowlistFixture,
   walletSCFixture,
   disguidedEOAFixture,
-} from "../utils/DeployFixtures";
+} from "../utils/DeployRegularFixtures";
 
 describe("Allowlisted ERC721 Transfers", function () {
   this.timeout(300_000); // 5 min
@@ -37,7 +37,7 @@ describe("Allowlisted ERC721 Transfers", function () {
 
     // Get all required contracts
     ({ erc721, walletFactory, factory, royaltyAllowlist, marketPlace } =
-      await AllowlistFixture(owner));
+      await RegularAllowlistFixture(owner));
     // Deploy the wallet fixture
     ({ deployedAddr, moduleAddress } = await walletSCFixture(
       scWallet,
