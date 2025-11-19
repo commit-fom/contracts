@@ -85,7 +85,7 @@ contract ImmutableSeaportOperationalTest is ImmutableSeaportBaseTest, ImmutableS
         _checkFulfill(OrderType.PARTIAL_RESTRICTED);
     }
 
- 
+
     function testRejectUnsupportedZones() public {
         // Create order with random zone
         address randomZone = makeAddr("randomZone");
@@ -100,7 +100,7 @@ contract ImmutableSeaportOperationalTest is ImmutableSeaportBaseTest, ImmutableS
         AdvancedOrder memory order = _prepareCheckFulfill(OrderType.FULL_OPEN);
 
         vm.prank(buyer);
-        vm.expectRevert(abi.encodeWithSelector(ImmutableSeaport.OrderNotRestricted.selector));
+        vm.expectRevert(abi.encodeWithSelector(ImmutableSeaport.OrderNotRestricted.selector, uint8(OrderType.FULL_OPEN)));
         immutableSeaport.fulfillAdvancedOrder{value: 10 ether}(order, new CriteriaResolver[](0), conduitKey, buyer);
     }
 
@@ -119,7 +119,7 @@ contract ImmutableSeaportOperationalTest is ImmutableSeaportBaseTest, ImmutableS
         uint256 wrongSigner = 1;
         AdvancedOrder memory order = _prepareCheckFulfill(wrongSigner);
 
-        // The algorithm inside fulfillAdvancedOrder uses ecRecover to determine the signer. If the 
+        // The algorithm inside fulfillAdvancedOrder uses ecRecover to determine the signer. If the
         // information going in is wrong, then the wrong signer will be derived.
         address derivedBadSigner = 0x7E5F4552091A69125d5DfCb7b8C2659029395Bdf;
 
@@ -131,7 +131,7 @@ contract ImmutableSeaportOperationalTest is ImmutableSeaportBaseTest, ImmutableS
     function testRejectInvalidExtraData() public {
         AdvancedOrder memory order = _prepareCheckFulfillWithBadExtraData();
 
-        // The algorithm inside fulfillAdvancedOrder uses ecRecover to determine the signer. If the 
+        // The algorithm inside fulfillAdvancedOrder uses ecRecover to determine the signer. If the
         // information going in is wrong, then the wrong signer will be derived.
         address derivedBadSigner = 0xcE810B9B83082C93574784f403727369c3FE6955;
 
@@ -180,7 +180,7 @@ contract ImmutableSeaportOperationalTest is ImmutableSeaportBaseTest, ImmutableS
     }
 
 
-    function _prepareCheckFulfill(OrderType _orderType, address _zone, uint256 _signer, bool _useBaseExtraData) internal returns (AdvancedOrder memory) {
+    function _prepareCheckFulfill(OrderType _orderType, address _zone, uint256 _signer, bool _useBadExtraData) internal returns (AdvancedOrder memory) {
         // Deploy test ERC721
         erc721 = new TestERC721();
         erc721.mint(address(sellerWallet), nftId);
@@ -218,7 +218,7 @@ contract ImmutableSeaportOperationalTest is ImmutableSeaportBaseTest, ImmutableS
 
         bytes32 orderHash = immutableSeaport.getOrderHash(orderComponents);
         bytes memory extraData = _generateSip7Signature(orderHash, buyer, _signer, expiration, orderParams.consideration);
-        if (_useBaseExtraData) {
+        if (_useBadExtraData) {
             orderParams.consideration[0].recipient = payable(buyer);
             extraData = _generateSip7Signature(orderHash, buyer, _signer, expiration, orderParams.consideration);
         }
@@ -227,4 +227,4 @@ contract ImmutableSeaportOperationalTest is ImmutableSeaportBaseTest, ImmutableS
         AdvancedOrder memory order = AdvancedOrder(orderParams, 1, 1, signature, extraData);
         return order;
     }
-} 
+}
